@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import ImageDropzone from "./components/ImageDropzone";
 
 export default function Home() {
   const [mode, setMode] = useState<"add" | "patch">("add");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -13,12 +15,13 @@ export default function Home() {
     const res = await fetch("/api/characters", {
       method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, description }),
+      body: JSON.stringify({ name, description, image: imageUrl }),
     });
     if (res.ok) {
       alert(`Character ${mode === "add" ? "added" : "patched"} successfully!`);
       setName("");
       setDescription("");
+      setImageUrl("");
     } else {
       alert("Something went wrong.");
     }
@@ -82,7 +85,7 @@ export default function Home() {
               htmlFor="description"
               className="text-sm font-medium text-zinc-700 dark:text-zinc-300"
             >
-              Description
+              {mode === "add" ? "Description" : "Description (optional)"}
             </label>
             <input
               id="description"
@@ -90,10 +93,31 @@ export default function Home() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="eu descrição breve/descripcion breve vaya"
-              required
+              required={mode === "add"}
               className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm text-black outline-none placeholder:text-zinc-400 focus:border-black dark:border-zinc-600 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:border-zinc-50"
             />
           </div>
+
+          {mode === "add" ? (
+            <ImageDropzone imageUrl={imageUrl} onUploaded={setImageUrl} />
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="imageUrl"
+                className="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              >
+                Image URL (optional)
+              </label>
+              <input
+                id="imageUrl"
+                type="url"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="https://ejemplao.com/imagem.png"
+                className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm text-black outline-none placeholder:text-zinc-400 focus:border-black dark:border-zinc-600 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:border-zinc-50"
+              />
+            </div>
+          )}
 
           <button
             type="submit"

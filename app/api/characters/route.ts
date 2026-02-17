@@ -24,9 +24,10 @@ export async function GET(req: NextRequest) {
 // POST /api/characters — add a new character
 export async function POST(req: NextRequest) {
   const body = await req.json();
-  const { name, description } = body as {
+  const { name, description, image } = body as {
     name?: string;
     description?: string;
+    image?: string;
   };
 
   if (!name || !description) {
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
   }
 
   const character = await prisma.character.create({
-    data: { name, description },
+    data: { name, description, image: image ?? "" },
   });
   return NextResponse.json(character, { status: 201 });
 }
@@ -54,9 +55,10 @@ export async function POST(req: NextRequest) {
 // PATCH /api/characters — update an existing character by name
 export async function PATCH(req: NextRequest) {
   const body = await req.json();
-  const { name, description } = body as {
+  const { name, description, image } = body as {
     name?: string;
     description?: string;
+    image?: string;
   };
 
   if (!name) {
@@ -76,7 +78,10 @@ export async function PATCH(req: NextRequest) {
 
   const character = await prisma.character.update({
     where: { name },
-    data: { ...(description !== undefined && { description }) },
+    data: {
+      ...(description !== undefined && { description }),
+      ...(image !== undefined && { image }),
+    },
   });
   return NextResponse.json(character);
 }
